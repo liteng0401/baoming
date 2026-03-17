@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员登录 - 招生考试报名系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1E40AF', // 主蓝色
+                        secondary: '#3B82F6', // 次要蓝色
+                        accent: '#60A5FA', // 强调蓝色
+                        success: '#10B981', // 成功绿色
+                        warning: '#F59E0B', // 警告黄色
+                        danger: '#EF4444', // 危险红色
+                        light: '#F3F4F6', // 浅灰色
+                        dark: '#1F2937', // 深灰色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .text-shadow-lg {
+                text-shadow: 0 4px 8px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.08);
+            }
+            .bg-glass {
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-primary to-secondary min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <!-- 登录卡片 -->
+        <div class="bg-white rounded-xl shadow-2xl overflow-hidden animate-fade-in">
+            <div class="p-8">
+                <div class="text-center mb-8">
+                    <div class="flex justify-center mb-4">
+                        <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center">
+                            <i class="fa fa-lock text-white text-2xl"></i>
+                        </div>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800">管理员登录</h2>
+                    <p class="text-gray-500 mt-1">招生考试报名系统管理后台</p>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="mb-6">
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                                <i class="fa fa-user"></i>
+                            </span>
+                            <input type="text" id="username" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入管理员用户名">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                                <i class="fa fa-lock"></i>
+                            </span>
+                            <input type="password" id="password" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入密码">
+                            <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700 focus:outline-none">
+                                <i class="fa fa-eye-slash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center">
+                            <input type="checkbox" id="rememberMe" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                            <label for="rememberMe" class="ml-2 block text-sm text-gray-700">记住我</label>
+                        </div>
+                        <a href="#" class="text-sm text-primary hover:text-secondary">忘记密码?</a>
+                    </div>
+                    
+                    <button type="submit" id="loginBtn" class="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-secondary transition-all-300 flex items-center justify-center">
+                        <span>登录</span>
+                        <i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                </form>
+            </div>
+            
+            <div class="px-8 py-4 bg-gray-50 border-t border-gray-200">
+                <div class="flex items-center justify-between text-sm text-gray-600">
+                    <span>© 2026 招生考试报名系统</span>
+                    <span>管理员专用通道</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 错误提示 -->
+        <div id="errorToast" class="mt-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md shadow-sm hidden animate-slide-up">
+            <div class="flex items-center">
+                <i class="fa fa-exclamation-circle mr-2"></i>
+                <span id="errorMessage">用户名或密码错误，请重试</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 切换密码可见性
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            }
+        });
+        
+        // 登录表单提交
+        document.getElementById('loginForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorToast = document.getElementById('errorToast');
+            
+            // 简单的表单验证
+            if (!username) {
+                showError('请输入用户名');
+                return;
+            }
+            
+            if (!password) {
+                showError('请输入密码');
+                return;
+            }
+            
+            // 模拟管理员登录验证
+            // 实际应用中应该通过API进行验证
+            if (username === 'admin' && password === 'admin123') {
+                // 登录成功，跳转到管理后台
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                showError('用户名或密码错误，请重试');
+            }
+        });
+        
+        // 显示错误提示
+        function showError(message) {
+            const errorToast = document.getElementById('errorToast');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            errorMessage.textContent = message;
+            errorToast.classList.remove('hidden');
+            
+            // 3秒后自动隐藏错误提示
+            setTimeout(function() {
+                errorToast.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

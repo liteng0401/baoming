@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>招生考试报名系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1E40AF', // 主蓝色
+                        secondary: '#3B82F6', // 次要蓝色
+                        accent: '#60A5FA', // 强调蓝色
+                        success: '#10B981', // 成功绿色
+                        warning: '#F59E0B', // 警告黄色
+                        danger: '#EF4444', // 危险红色
+                        light: '#F3F4F6', // 浅灰色
+                        dark: '#1F2937', // 深灰色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                        'slide-down': 'slideDown 0.5s ease-in-out',
+                        'slide-left': 'slideLeft 0.5s ease-in-out',
+                        'slide-right': 'slideRight 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        slideLeft: {
+                            '0%': { transform: 'translateX(20px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        slideRight: {
+                            '0%': { transform: 'translateX(-20px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .text-shadow-lg {
+                text-shadow: 0 4px 8px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.08);
+            }
+            .bg-glass {
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-md fixed w-full z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/45a76a6459f74ec69560ebbf12b90744~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=202603171118051B60130E9364FB0A8D69&rrcfp=f06b921b&x-expires=1776309554&x-signature=USOc%2FFgRoTk2L8K%2Fq17WnvhJjQQ%3D" alt="Logo" class="h-10 w-10">
+                    <span class="text-xl font-bold text-primary">招生考试报名系统</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#" class="text-primary font-medium hover:text-secondary transition-all-300">首页</a>
+                    <a href="#" class="text-gray-600 font-medium hover:text-primary transition-all-300">招考资讯</a>
+                    <a href="#" class="text-gray-600 font-medium hover:text-primary transition-all-300">报名指南</a>
+                    <a href="#" class="text-gray-600 font-medium hover:text-primary transition-all-300">常见问题</a>
+                    <a href="#" class="text-gray-600 font-medium hover:text-primary transition-all-300">联系我们</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="loginBtn" class="px-4 py-2 text-primary border border-primary rounded-md hover:bg-primary hover:text-white transition-all-300">登录</button>
+                    <button id="registerBtn" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-secondary transition-all-300">注册</button>
+                    <a href="admin-login.html" class="hidden md:flex items-center space-x-1 text-gray-600 hover:text-primary transition-all-300">
+                        <i class="fa fa-user-circle"></i>
+                        <span>管理员登录</span>
+                    </a>
+                    <button class="md:hidden text-gray-600 focus:outline-none" id="mobile-menu-button">
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- 移动端菜单 -->
+            <div class="md:hidden hidden" id="mobile-menu">
+                <div class="flex flex-col space-y-4 py-4">
+                    <a href="#" class="text-primary font-medium hover:text-secondary transition-all-300">首页</a>
+                    <a href="#" class="text-gray-600 font-medium hover:text-primary transition-all-300">招考资讯</a>
+                    <a href="#" class="text-gray-600 font-medium hover:text-primary transition-all-300">报名指南</a>
+                    <a href="#" class="text-gray-600 font-medium hover:text-primary transition-all-300">常见问题</a>
+                    <a href="#" class="text-gray-600 font-medium hover:text-primary transition-all-300">联系我们</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 登录模态框 -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md animate-fade-in">
+            <div class="flex justify-between items-center p-6 border-b">
+                <h3 class="text-xl font-bold text-gray-800">用户登录</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700 focus:outline-none">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="loginPhone" class="text-sm font-medium text-gray-700">手机号码</label>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fa fa-mobile"></i>
+                        </span>
+                        <input type="tel" id="loginPhone" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入手机号码">
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="loginPassword" class="text-sm font-medium text-gray-700">密码</label>
+                        <a href="#" class="text-sm text-primary hover:text-secondary">忘记密码?</a>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fa fa-lock"></i>
+                        </span>
+                        <input type="password" id="loginPassword" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入密码">
+                    </div>
+                </div>
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="rememberMe" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                        <label for="rememberMe" class="ml-2 block text-sm text-gray-700">记住我</label>
+                    </div>
+                </div>
+                <button id="submitLogin" class="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-secondary transition-all-300">登录</button>
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-600">
+                        还没有账号? <button id="switchToRegister" class="text-primary hover:text-secondary">立即注册</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注册模态框 -->
+    <div id="registerModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md animate-fade-in">
+            <div class="flex justify-between items-center p-6 border-b">
+                <h3 class="text-xl font-bold text-gray-800">用户注册</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700 focus:outline-none">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="registerPhone" class="text-sm font-medium text-gray-700">手机号码</label>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fa fa-mobile"></i>
+                        </span>
+                        <input type="tel" id="registerPhone" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入手机号码">
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="verificationCode" class="text-sm font-medium text-gray-700">验证码</label>
+                    </div>
+                    <div class="flex space-x-2">
+                        <div class="relative flex-grow">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                                <i class="fa fa-shield"></i>
+                            </span>
+                            <input type="text" id="verificationCode" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入验证码">
+                        </div>
+                        <button id="sendCodeBtn" class="px-4 py-2 bg-secondary text-white rounded-md hover:bg-accent transition-all-300 whitespace-nowrap">获取验证码</button>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="registerPassword" class="text-sm font-medium text-gray-700">设置密码</label>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fa fa-lock"></i>
+                        </span>
+                        <input type="password" id="registerPassword" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请设置密码">
+                    </div>
+                    <p class="mt-1 text-xs text-gray-500">密码长度为8-20位，包含字母和数字</p>
+                </div>
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="confirmPassword" class="text-sm font-medium text-gray-700">确认密码</label>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fa fa-lock"></i>
+                        </span>
+                        <input type="password" id="confirmPassword" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请再次输入密码">
+                    </div>
+                </div>
+                <div class="flex items-center mb-6">
+                    <input type="checkbox" id="agreeTerms" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                    <label for="agreeTerms" class="ml-2 block text-sm text-gray-700">
+                        我已阅读并同意 <a href="#" class="text-primary hover:text-secondary">《用户协议》</a> 和 <a href="#" class="text-primary hover:text-secondary">《隐私政策》</a>
+                    </label>
+                </div>
+                <button id="submitRegister" class="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-secondary transition-all-300">注册</button>
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-600">
+                        已有账号? <button id="switchToLogin" class="text-primary hover:text-secondary">立即登录</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主横幅 -->
+    <header class="pt-24 pb-16 md:pt-32 md:pb-24 bg-gradient-to-r from-primary to-secondary text-white">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-8 md:mb-0 animate-slide-right">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-4 text-shadow-lg">2026年招生考试报名</h1>
+                    <p class="text-lg md:text-xl mb-8 opacity-90">便捷报名，轻松备考，成就未来</p>
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <button id="headerRegisterBtn" class="px-6 py-3 bg-white text-primary font-medium rounded-md hover:bg-light transition-all-300 shadow-lg">立即注册</button>
+                        <button id="headerLoginBtn" class="px-6 py-3 bg-transparent border-2 border-white text-white font-medium rounded-md hover:bg-white hover:text-primary transition-all-300">登录报名</button>
+                    </div>
+                </div>
+                <div class="md:w-1/2 animate-slide-left">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/92c70afaf94144d9bc28da9c74d13b31~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=202603171118051B60130E9364FB0A8D69&rrcfp=f06b921b&x-expires=1776309553&x-signature=2y%2FDvzX48AfR0SgDvREwSOnTxTk%3D" alt="招生考试报名系统" class="w-full rounded-lg shadow-xl">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 报名流程 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">报名流程</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">简单五步，完成报名。请按照以下步骤进行操作，确保报名顺利完成。</p>
+            </div>
+            <div class="flex justify-center">
+                <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/42d0dc69a7ef42cca5cebbc405d61ee1~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=202603171118051B60130E9364FB0A8D69&rrcfp=f06b921b&x-expires=1776309552&x-signature=obck%2BgEOQUGO2Vfkevb%2BcHUajzk%3D" alt="报名流程" class="w-full max-w-3xl rounded-lg shadow-lg">
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mt-12">
+                <div class="bg-light rounded-lg p-6 text-center hover:shadow-md transition-all-300">
+                    <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">1</div>
+                    <h3 class="text-xl font-semibold mb-2">用户注册</h3>
+                    <p class="text-gray-600">使用手机号注册账号，设置登录密码</p>
+                </div>
+                <div class="bg-light rounded-lg p-6 text-center hover:shadow-md transition-all-300">
+                    <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">2</div>
+                    <h3 class="text-xl font-semibold mb-2">填写信息</h3>
+                    <p class="text-gray-600">填写个人基本信息和报考信息</p>
+                </div>
+                <div class="bg-light rounded-lg p-6 text-center hover:shadow-md transition-all-300">
+                    <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">3</div>
+                    <h3 class="text-xl font-semibold mb-2">上传照片</h3>
+                    <p class="text-gray-600">上传符合要求的证件照片</p>
+                </div>
+                <div class="bg-light rounded-lg p-6 text-center hover:shadow-md transition-all-300">
+                    <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">4</div>
+                    <h3 class="text-xl font-semibold mb-2">网上缴费</h3>
+                    <p class="text-gray-600">通过在线支付完成报名费用缴纳</p>
+                </div>
+                <div class="bg-light rounded-lg p-6 text-center hover:shadow-md transition-all-300">
+                    <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">5</div>
+                    <h3 class="text-xl font-semibold mb-2">下载准考证</h3>
+                    <p class="text-gray-600">报名成功后，在规定时间下载准考证</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 招考资讯 -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">招考资讯</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">了解最新的招生考试政策和通知</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-all-300">
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <span class="bg-primary text-white text-xs font-medium px-2.5 py-0.5 rounded">重要通知</span>
+                            <span class="text-gray-500 text-sm ml-auto">2026-03-10</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 hover:text-primary transition-all-300">2026年普通高等学校招生考试报名通知</h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3">根据教育部统一部署，2026年普通高等学校招生考试报名工作即将开始。请广大考生按照规定时间和要求完成报名手续...</p>
+                        <a href="#" class="text-primary hover:text-secondary flex items-center">
+                            阅读更多 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-all-300">
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <span class="bg-secondary text-white text-xs font-medium px-2.5 py-0.5 rounded">政策解读</span>
+                            <span class="text-gray-500 text-sm ml-auto">2026-03-05</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 hover:text-primary transition-all-300">2026年高考改革政策解读</h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3">2026年高考改革政策已正式公布，本文将对新政策进行详细解读，帮助考生和家长更好地了解政策变化...</p>
+                        <a href="#" class="text-primary hover:text-secondary flex items-center">
+                            阅读更多 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-all-300">
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <span class="bg-accent text-white text-xs font-medium px-2.5 py-0.5 rounded">报考指南</span>
+                            <span class="text-gray-500 text-sm ml-auto">2026-02-28</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 hover:text-primary transition-all-300">高考报名常见问题解答</h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3">为帮助考生顺利完成报名，我们整理了报名过程中常见的问题及解答，包括报名条件、所需材料、照片要求等...</p>
+                        <a href="#" class="text-primary hover:text-secondary flex items-center">
+                            阅读更多 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-10">
+                <a href="#" class="inline-flex items-center px-6 py-3 border border-primary text-primary rounded-md hover:bg-primary hover:text-white transition-all-300">
+                    查看更多资讯 <i class="fa fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 考试场景 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">考试场景</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">了解考试环境，提前做好准备</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="overflow-hidden rounded-lg shadow-md hover:shadow-lg transition-all-300">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/f78c6076fda8bc608740190f4d49adf6~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789269525&x-signature=gYUh9Td73qh1nuQ9tFuGZopdynU%3D" alt="考试场景" class="w-full h-48 object-cover hover:scale-105 transition-all duration-300">
+                    <div class="p-4">
+                        <h3 class="font-semibold text-gray-800">标准化考场</h3>
+                        <p class="text-gray-600 text-sm">配备完善的考试设施和监控系统</p>
+                    </div>
+                </div>
+                <div class="overflow-hidden rounded-lg shadow-md hover:shadow-lg transition-all-300">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/image/a9df9198710b869b36f4269e8e7bfe83~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789269525&x-signature=PraxGbqhmm10zeuqY4lF7rKT9xY%3D" alt="考试场景" class="w-full h-48 object-cover hover:scale-105 transition-all duration-300">
+                    <div class="p-4">
+                        <h3 class="font-semibold text-gray-800">考生作答</h3>
+                        <p class="text-gray-600 text-sm">安静有序的考试环境，专注答题</p>
+                    </div>
+                </div>
+                <div class="overflow-hidden rounded-lg shadow-md hover:shadow-lg transition-all-300">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/7132c73e5b5829d46c49df785ae9c44c~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789269525&x-signature=9Kpr%2B4EeQ89fvnMZR4CkcAVx3CM%3D" alt="考试场景" class="w-full h-48 object-cover hover:scale-105 transition-all duration-300">
+                    <div class="p-4">
+                        <h3 class="font-semibold text-gray-800">大型考试现场</h3>
+                        <p class="text-gray-600 text-sm">规范的考试组织和管理流程</p>
+                    </div>
+                </div>
+                <div class="overflow-hidden rounded-lg shadow-md hover:shadow-lg transition-all-300">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/image/6d3834a0cc7e24d0aaf36fb11bc5db2c~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789269525&x-signature=ucqDLgPJgbqDLnMdhfbK35gvcqU%3D" alt="考试场景" class="w-full h-48 object-cover hover:scale-105 transition-all duration-300">
+                    <div class="p-4">
+                        <h3 class="font-semibold text-gray-800">考试结束</h3>
+                        <p class="text-gray-600 text-sm">考生有序交卷，考试顺利完成</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 准考证样式 -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">准考证样式</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">了解准考证的样式和信息，提前做好准备</p>
+            </div>
+            <div class="flex flex-col md:flex-row items-center justify-center gap-8">
+                <div class="bg-white p-4 rounded-lg shadow-lg max-w-xs">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/labis/13fe24edc37a1c5923905fa5af521b98~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789269525&x-signature=ZbuP4nA4ojnsPMV1micdjHGvBO0%3D" alt="准考证样式" class="w-full rounded">
+                    <div class="mt-4 text-center">
+                        <h3 class="font-semibold text-gray-800">标准版准考证</h3>
+                        <p class="text-gray-600 text-sm">包含考生基本信息、考试时间地点等</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-lg max-w-xs">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1537469949844127759~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789269525&x-signature=IYHqtXt5McCeI%2FoDe6ForIOnqlA%3D" alt="准考证样式" class="w-full rounded">
+                    <div class="mt-4 text-center">
+                        <h3 class="font-semibold text-gray-800">特殊考试准考证</h3>
+                        <p class="text-gray-600 text-sm">针对特殊类型考试的专用准考证</p>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-12 bg-white p-6 rounded-lg shadow-md max-w-3xl mx-auto">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">准考证打印注意事项</h3>
+                <ul class="space-y-3 text-gray-600">
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>准考证需使用A4纸打印，黑白或彩色均可</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>打印时确保照片和文字清晰可见，不得进行任何修改</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>准考证需妥善保管，考试当天必须携带原件入场</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>如准考证遗失，请及时登录系统重新打印</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>考试当天请提前到达考场，配合工作人员检查</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 常见问题 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">常见问题</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">解答考生常见疑问，帮助顺利完成报名</p>
+            </div>
+            <div class="max-w-3xl mx-auto">
+                <div class="mb-4">
+                    <button class="w-full flex justify-between items-center bg-light p-4 rounded-md hover:bg-gray-200 transition-all-300 focus:outline-none" onclick="toggleFAQ(1)">
+                        <span class="font-medium text-gray-800">如何注册账号？</span>
+                        <i class="fa fa-chevron-down text-gray-500 transition-transform duration-300" id="faqIcon1"></i>
+                    </button>
+                    <div class="hidden bg-white p-4 rounded-b-md border-x border-b border-gray-200" id="faqContent1">
+                        <p class="text-gray-600">
+                            注册账号非常简单，只需点击网站上的"注册"按钮，然后按照提示填写手机号码、获取并输入验证码、设置密码即可。注册成功后，您可以使用手机号和密码登录系统。
+                        </p>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <button class="w-full flex justify-between items-center bg-light p-4 rounded-md hover:bg-gray-200 transition-all-300 focus:outline-none" onclick="toggleFAQ(2)">
+                        <span class="font-medium text-gray-800">报名需要准备哪些材料？</span>
+                        <i class="fa fa-chevron-down text-gray-500 transition-transform duration-300" id="faqIcon2"></i>
+                    </button>
+                    <div class="hidden bg-white p-4 rounded-b-md border-x border-b border-gray-200" id="faqContent2">
+                        <p class="text-gray-600">
+                            报名需要准备的材料包括：有效身份证件、近期免冠证件照片（电子版）、学历证明（如高中毕业证、大学毕业证等）、报名费。具体要求可能因考试类型而异，请查看相关考试的报名须知。
+                        </p>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <button class="w-full flex justify-between items-center bg-light p-4 rounded-md hover:bg-gray-200 transition-all-300 focus:outline-none" onclick="toggleFAQ(3)">
+                        <span class="font-medium text-gray-800">照片上传有什么要求？</span>
+                        <i class="fa fa-chevron-down text-gray-500 transition-transform duration-300" id="faqIcon3"></i>
+                    </button>
+                    <div class="hidden bg-white p-4 rounded-b-md border-x border-b border-gray-200" id="faqContent3">
+                        <p class="text-gray-600">
+                            照片要求：近期免冠证件照，蓝底或白底，JPG格式，大小在20KB-200KB之间，像素不低于300×400。照片必须清晰可见，头部占照片比例的2/3，不得佩戴饰品，不得进行PS处理。
+                        </p>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <button class="w-full flex justify-between items-center bg-light p-4 rounded-md hover:bg-gray-200 transition-all-300 focus:outline-none" onclick="toggleFAQ(4)">
+                        <span class="font-medium text-gray-800">如何修改已提交的报名信息？</span>
+                        <i class="fa fa-chevron-down text-gray-500 transition-transform duration-300" id="faqIcon4"></i>
+                    </button>
+                    <div class="hidden bg-white p-4 rounded-b-md border-x border-b border-gray-200" id="faqContent4">
+                        <p class="text-gray-600">
+                            在报名截止前，您可以登录系统，进入"个人中心"-"我的报名"页面，点击"修改信息"按钮进行修改。报名截止后，信息将无法修改，请务必仔细核对报名信息。
+                        </p>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <button class="w-full flex justify-between items-center bg-light p-4 rounded-md hover:bg-gray-200 transition-all-300 focus:outline-none" onclick="toggleFAQ(5)">
+                        <span class="font-medium text-gray-800">如何查询报名状态？</span>
+                        <i class="fa fa-chevron-down text-gray-500 transition-transform duration-300" id="faqIcon5"></i>
+                    </button>
+                    <div class="hidden bg-white p-4 rounded-b-md border-x border-b border-gray-200" id="faqContent5">
+                        <p class="text-gray-600">
+                            登录系统后，进入"个人中心"-"我的报名"页面，可以查看报名状态。状态包括：待审核、审核通过、审核不通过、已缴费、报名成功等。如有疑问，请联系客服。
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-10">
+                <a href="#" class="inline-flex items-center px-6 py-3 border border-primary text-primary rounded-md hover:bg-primary hover:text-white transition-all-300">
+                    查看更多问题 <i class="fa fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">联系我们</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">如有疑问，请通过以下方式联系我们</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md text-center hover:shadow-lg transition-all-300">
+                    <div class="w-16 h-16 bg-primary bg-opacity-10 text-primary rounded-full flex items-center justify-center text-2xl mx-auto mb-4">
+                        <i class="fa fa-phone"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">电话咨询</h3>
+                    <p class="text-gray-600">工作日 9:00-17:00</p>
+                    <p class="text-primary font-medium mt-2">400-123-4567</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md text-center hover:shadow-lg transition-all-300">
+                    <div class="w-16 h-16 bg-primary bg-opacity-10 text-primary rounded-full flex items-center justify-center text-2xl mx-auto mb-4">
+                        <i class="fa fa-envelope"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">邮件咨询</h3>
+                    <p class="text-gray-600">24小时内回复</p>
+                    <p class="text-primary font-medium mt-2">support@exam-register.com</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md text-center hover:shadow-lg transition-all-300">
+                    <div class="w-16 h-16 bg-primary bg-opacity-10 text-primary rounded-full flex items-center justify-center text-2xl mx-auto mb-4">
+                        <i class="fa fa-map-marker"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">现场咨询</h3>
+                    <p class="text-gray-600">工作日 9:00-17:00</p>
+                    <p class="text-primary font-medium mt-2">北京市海淀区中关村大街1号</p>
+                </div>
+            </div>
+            <div class="mt-12 bg-white p-6 rounded-lg shadow-md max-w-3xl mx-auto">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">在线咨询</h3>
+                <form>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">姓名</label>
+                            <input type="text" id="name" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入您的姓名">
+                        </div>
+                        <div>
+                            <label for="contactPhone" class="block text-sm font-medium text-gray-700 mb-1">手机号码</label>
+                            <input type="tel" id="contactPhone" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入您的手机号码">
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label for="question" class="block text-sm font-medium text-gray-700 mb-1">咨询内容</label>
+                        <textarea id="question" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请详细描述您的问题"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-secondary transition-all-300">提交咨询</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/45a76a6459f74ec69560ebbf12b90744~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=202603171118051B60130E9364FB0A8D69&rrcfp=f06b921b&x-expires=1776309554&x-signature=USOc%2FFgRoTk2L8K%2Fq17WnvhJjQQ%3D" alt="Logo" class="h-10 w-10">
+                        <span class="text-xl font-bold">招生考试报名系统</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">便捷报名，轻松备考，成就未来</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-all-300">
+                            <i class="fa fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-all-300">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-all-300">
+                            <i class="fa fa-qq text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">首页</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">招考资讯</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">报名指南</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">常见问题</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">联系我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">考试类型</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">普通高考</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">成人高考</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">研究生考试</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">职业资格考试</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">自学考试</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">联系方式</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-start">
+                            <i class="fa fa-phone text-gray-400 mt-1 mr-2"></i>
+                            <span class="text-gray-400">400-123-4567</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-envelope text-gray-400 mt-1 mr-2"></i>
+                            <span class="text-gray-400">support@exam-register.com</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-map-marker text-gray-400 mt-1 mr-2"></i>
+                            <span class="text-gray-400">北京市海淀区中关村大街1号</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+                <p class="text-gray-400">&copy; 2026 招生考试报名系统 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 移动端菜单切换
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 模态框控制
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // 防止背景滚动
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.body.style.overflow = ''; // 恢复背景滚动
+        }
+
+        // 登录按钮点击事件
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            showModal('loginModal');
+        });
+
+        // 注册按钮点击事件
+        document.getElementById('registerBtn').addEventListener('click', function() {
+            showModal('registerModal');
+        });
+
+        // 首页登录按钮点击事件
+        document.getElementById('headerLoginBtn').addEventListener('click', function() {
+            showModal('loginModal');
+        });
+
+        // 首页注册按钮点击事件
+        document.getElementById('headerRegisterBtn').addEventListener('click', function() {
+            showModal('registerModal');
+        });
+
+        // 关闭模态框按钮点击事件
+        document.querySelectorAll('.close-modal').forEach(function(button) {
+            button.addEventListener('click', function() {
+                hideModal('loginModal');
+                hideModal('registerModal');
+            });
+        });
+
+        // 点击模态框外部关闭模态框
+        window.addEventListener('click', function(event) {
+            if (event.target === document.getElementById('loginModal')) {
+                hideModal('loginModal');
+            }
+            if (event.target === document.getElementById('registerModal')) {
+                hideModal('registerModal');
+            }
+        });
+
+        // 切换到注册表单
+        document.getElementById('switchToRegister').addEventListener('click', function() {
+            hideModal('loginModal');
+            showModal('registerModal');
+        });
+
+        // 切换到登录表单
+        document.getElementById('switchToLogin').addEventListener('click', function() {
+            hideModal('registerModal');
+            showModal('loginModal');
+        });
+
+        // 发送验证码按钮点击事件
+        document.getElementById('sendCodeBtn').addEventListener('click', function() {
+            const phoneInput = document.getElementById('registerPhone');
+            const phoneNumber = phoneInput.value.trim();
+            
+            // 简单的手机号验证
+            if (!/^1[3-9]\d{9}$/.test(phoneNumber)) {
+                alert('请输入有效的手机号码');
+                return;
+            }
+            
+            // 模拟发送验证码
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = '60s后重新获取';
+            
+            let countdown = 60;
+            const timer = setInterval(function() {
+                countdown--;
+                btn.textContent = countdown + 's后重新获取';
+                
+                if (countdown <= 0) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    btn.textContent = '获取验证码';
+                }
+            }, 1000);
+            
+            // 这里应该有发送验证码的API调用
+            console.log('发送验证码到:', phoneNumber);
+        });
+
+        // 登录表单提交
+        document.getElementById('submitLogin').addEventListener('click', function() {
+            const phoneInput = document.getElementById('loginPhone');
+            const passwordInput = document.getElementById('loginPassword');
+            
+            const phoneNumber = phoneInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            // 简单的表单验证
+            if (!phoneNumber) {
+                alert('请输入手机号码');
+                return;
+            }
+            
+            if (!password) {
+                alert('请输入密码');
+                return;
+            }
+            
+            // 模拟登录验证
+            // 这里应该有登录验证的API调用
+            console.log('登录信息:', phoneNumber, password);
+            
+            // 模拟登录成功，跳转到用户中心页面
+            alert('登录成功！即将跳转到用户中心');
+            window.location.href = 'user-center.html';
+        });
+
+        // 注册表单提交
+        document.getElementById('submitRegister').addEventListener('click', function() {
+            const phoneInput = document.getElementById('registerPhone');
+            const codeInput = document.getElementById('verificationCode');
+            const passwordInput = document.getElementById('registerPassword');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const agreeTermsCheckbox = document.getElementById('agreeTerms');
+            
+            const phoneNumber = phoneInput.value.trim();
+            const code = codeInput.value.trim();
+            const password = passwordInput.value.trim();
+            const confirmPassword = confirmPasswordInput.value.trim();
+            
+            // 简单的表单验证
+            if (!/^1[3-9]\d{9}$/.test(phoneNumber)) {
+                alert('请输入有效的手机号码');
+                return;
+            }
+            
+            if (!code || code.length !== 6) {
+                alert('请输入6位验证码');
+                return;
+            }
+            
+            if (!password || password.length < 8 || password.length > 20 || !/(?=.*[A-Za-z])(?=.*\d)/.test(password)) {
+                alert('密码长度为8-20位，必须包含字母和数字');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('两次输入的密码不一致');
+                return;
+            }
+            
+            if (!agreeTermsCheckbox.checked) {
+                alert('请阅读并同意用户协议和隐私政策');
+                return;
+            }
+            
+            // 模拟注册验证
+            // 这里应该有注册验证的API调用
+            console.log('注册信息:', phoneNumber, code, password);
+            
+            // 模拟注册成功，跳转到登录页面
+            alert('注册成功！请登录');
+            hideModal('registerModal');
+            showModal('loginModal');
+        });
+
+        // 常见问题切换
+        function toggleFAQ(id) {
+            const content = document.getElementById('faqContent' + id);
+            const icon = document.getElementById('faqIcon' + id);
+            
+            content.classList.toggle('hidden');
+            icon.classList.toggle('transform');
+            icon.classList.toggle('rotate-180');
+        }
+    </script>
+</body>
+</html>
